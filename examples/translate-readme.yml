@@ -1,0 +1,32 @@
+# Copy to .github/workflows/translate-readme.yml in your repository.
+# Needs: a repository secret LLM_API_KEY, and Settings > Actions > General >
+# "Allow GitHub Actions to create and approve pull requests".
+name: Translate README
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - README.md
+      - .readme-polyglot.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: readme-polyglot
+  cancel-in-progress: false
+
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: vladtarrow/readme-polyglot@v0.1.0
+        with:
+          languages: zh-CN,es,de,fr,it,pt-BR
+          provider: openai # or anthropic, gemini; openai also covers OpenRouter, DeepSeek, Groq...
+          model: gpt-4.1-mini
+          api-key: ${{ secrets.LLM_API_KEY }}

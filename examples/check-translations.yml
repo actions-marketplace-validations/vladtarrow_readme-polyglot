@@ -1,0 +1,21 @@
+# Copy to .github/workflows/check-translations.yml if you translate locally
+# (readme-polyglot translate) and commit translations together with README changes.
+# It fails when README.md changed but a translation was not updated. No API key needed.
+name: Check translations
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: vladtarrow/readme-polyglot@v0.1.0
+        with:
+          mode: check

@@ -1,0 +1,73 @@
+name: readme-polyglot README translations
+description: Keep README translations in sync. Re-translates only the changed sections with any LLM and opens a pull request.
+author: Vladyslav Tarasenko
+branding:
+  icon: globe
+  color: blue
+
+inputs:
+  mode:
+    description: '"pr" translates changed sections and opens or updates a pull request. "check" fails when a translation is missing or stale (no model calls).'
+    default: pr
+  files:
+    description: Source files, comma- or newline-separated. Default from .readme-polyglot.json, else README.md.
+    default: ""
+  languages:
+    description: Target languages, for example "zh-CN,es,de,fr,it,pt-BR". Default from .readme-polyglot.json.
+    default: ""
+  source-language:
+    description: Language of the source files. Default en.
+    default: ""
+  provider:
+    description: '"openai" (any OpenAI-compatible API), "anthropic" or "gemini". Default openai.'
+    default: ""
+  model:
+    description: Model name. Required unless set in .readme-polyglot.json.
+    default: ""
+  base-url:
+    description: API base URL for OpenAI-compatible services (OpenRouter, DeepSeek, Groq, a self-hosted server...).
+    default: ""
+  api-key:
+    description: LLM API key. Pass a secret, for example secrets.LLM_API_KEY.
+    default: ""
+  glossary:
+    description: Extra terms to keep untranslated, comma-separated.
+    default: ""
+  concurrency:
+    description: Parallel model requests.
+    default: ""
+  config:
+    description: Path to the config file. Default .readme-polyglot.json.
+    default: ""
+  github-token:
+    description: Token for the GitHub API (finding and opening the pull request).
+    default: ${{ github.token }}
+  base:
+    description: Branch the pull request targets. Default is the branch the workflow runs on.
+    default: ""
+  branch:
+    description: Branch for the translation pull request. Default readme-polyglot/<base>.
+    default: ""
+  pr-title:
+    description: Title of the pull request.
+    default: "docs: update README translations"
+  commit-message:
+    description: Commit message on the translation branch.
+    default: "docs: update README translations"
+  strict:
+    description: 'mode "check": warnings fail too ("true" or "false").'
+    default: "false"
+
+outputs:
+  pr-url:
+    description: URL of the opened or updated pull request (empty when nothing changed).
+  changed:
+    description: '"true" when new translations were pushed.'
+  branch:
+    description: Branch the translations were pushed to.
+  stale:
+    description: 'mode "check": "true" when something needs an update.'
+
+runs:
+  using: node24
+  main: dist/action.js

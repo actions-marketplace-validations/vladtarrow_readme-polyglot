@@ -1,0 +1,48 @@
+{
+  "name": "readme-polyglot",
+  "version": "0.1.0",
+  "description": "Keep your README in 7+ languages in sync: CLI + GitHub Action, any LLM, code blocks untouched.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Vladyslav Tarasenko",
+  "homepage": "https://github.com/vladtarrow/readme-polyglot#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vladtarrow/readme-polyglot.git"
+  },
+  "bugs": "https://github.com/vladtarrow/readme-polyglot/issues",
+  "keywords": [
+    "readme",
+    "translation",
+    "i18n",
+    "localization",
+    "markdown",
+    "llm",
+    "github-action",
+    "cli",
+    "ollama"
+  ],
+  "bin": {
+    "readme-polyglot": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "action.yml",
+    "README*.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "bun run scripts/build.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "demo": "bun run scripts/render-demo.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "@types/node": "20",
+    "typescript": "^7.0.2"
+  }
+}

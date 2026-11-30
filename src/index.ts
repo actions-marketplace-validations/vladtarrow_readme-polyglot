@@ -1,0 +1,11 @@
+export { check, type CheckIssue, type CheckOptions, type CheckResult } from "./check.ts";
+export { CONFIG_FILE, type Config, DEFAULTS, loadConfigFile, resolveConfig } from "./config.ts";
+export { DEFAULT_LANGUAGES, canonicalLang, nativeName, variantPath } from "./languages.ts";
+export { DEFAULT_LOCKFILE, type LockEntry, type Lockfile, readLock, serializeLock } from "./lock.ts";
+export { type Protected, protect, protectedSpans, restore, verifySpans } from "./markdown/protect.ts";
+export { type Section, hashBody, parseDoc, splitSections } from "./markdown/sections.ts";
+export { type ChatRequest, type ChatResult, type Provider, ProviderError, createProvider } from "./providers.ts";
+export { applySwitcher } from "./switcher-command.ts";
+export { findSwitcher, isSwitcherLine, renderSwitcher, upsertSwitcher } from "./switcher.ts";
+export { type LangReport, type TranslateOptions, type TranslateReport, translate } from "./translate.ts";
+export { VERSION } from "./version.ts";
