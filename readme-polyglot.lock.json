@@ -1,0 +1,193 @@
+{
+  "lockfileVersion": 1,
+  "files": {
+    "README.md": {
+      "de": {
+        "source": [
+          "e3b0c44298fc1c14",
+          "8baf9b60af26fbe6",
+          "27100332390098e6",
+          "8ea7ad6a3f4ac4ea",
+          "5feddc4c4e87d96a",
+          "df71ccf2f59b888d",
+          "8dda6b679d91a461",
+          "69897c456c4814fb",
+          "6300810d786cd230",
+          "edd9c3c540746573",
+          "17faa31a8c02033e"
+        ],
+        "target": [
+          "e3b0c44298fc1c14",
+          "c8beb7175fb4e808",
+          "40eafd72b2770c68",
+          "5318e179eda63f5b",
+          "aa663c39c944ada3",
+          "7b7b8b41310c7323",
+          "c1fd1eeafbee9071",
+          "62847229b6fbc98c",
+          "8dc9c7c03e9ffbdd",
+          "d8d68b1ac3017abd",
+          "de858d6855a9b796"
+        ],
+        "glossary": [
+          "readme-polyglot"
+        ]
+      },
+      "es": {
+        "source": [
+          "e3b0c44298fc1c14",
+          "8baf9b60af26fbe6",
+          "27100332390098e6",
+          "8ea7ad6a3f4ac4ea",
+          "5feddc4c4e87d96a",
+          "df71ccf2f59b888d",
+          "8dda6b679d91a461",
+          "69897c456c4814fb",
+          "6300810d786cd230",
+          "edd9c3c540746573",
+          "17faa31a8c02033e"
+        ],
+        "target": [
+          "e3b0c44298fc1c14",
+          "f2cbc48388afff4a",
+          "6faa31e0e64e1112",
+          "cfce1ab3385d6232",
+          "0e8d45d77f17cfa0",
+          "8974ad9375871023",
+          "2ab19bd360658489",
+          "1b9f2ef85355cb8c",
+          "4bc48e31d53c9990",
+          "06417017f280fb23",
+          "e683550ae99c37d9"
+        ],
+        "glossary": [
+          "readme-polyglot"
+        ]
+      },
+      "fr": {
+        "source": [
+          "e3b0c44298fc1c14",
+          "8baf9b60af26fbe6",
+          "27100332390098e6",
+          "8ea7ad6a3f4ac4ea",
+          "5feddc4c4e87d96a",
+          "df71ccf2f59b888d",
+          "8dda6b679d91a461",
+          "69897c456c4814fb",
+          "6300810d786cd230",
+          "edd9c3c540746573",
+          "17faa31a8c02033e"
+        ],
+        "target": [
+          "e3b0c44298fc1c14",
+          "e59568165bd86918",
+          "2202a6fd286f70a7",
+          "fb6105462ccc8104",
+          "748fc7486657d602",
+          "f5549826739ce068",
+          "20196ae0e5577f53",
+          "1dd15e5c58e9348b",
+          "007e312a20c8c122",
+          "a2c7c9ffa64b2a3d",
+          "4edfdaa2170a3afc"
+        ],
+        "glossary": [
+          "readme-polyglot"
+        ]
+      },
+      "it": {
+        "source": [
+          "e3b0c44298fc1c14",
+          "8baf9b60af26fbe6",
+          "27100332390098e6",
+          "8ea7ad6a3f4ac4ea",
+          "5feddc4c4e87d96a",
+          "df71ccf2f59b888d",
+          "8dda6b679d91a461",
+          "69897c456c4814fb",
+          "6300810d786cd230",
+          "edd9c3c540746573",
+          "17faa31a8c02033e"
+        ],
+        "target": [
+          "e3b0c44298fc1c14",
+          "76e4152faf1d6eef",
+          "62899d2752e80c4c",
+          "2567ca4b16907801",
+          "69f8cf6237a52aad",
+          "322c6e1c473b7a44",
+          "c0a46780489d80e7",
+          "28012f5b6add6f5d",
+          "a3444617be97c48c",
+          "e8993ac6b33392a9",
+          "3cdfb5e99f2049aa"
+        ],
+        "glossary": [
+          "readme-polyglot"
+        ]
+      },
+      "pt-BR": {
+        "source": [
+          "e3b0c44298fc1c14",
+          "8baf9b60af26fbe6",
+          "27100332390098e6",
+          "8ea7ad6a3f4ac4ea",
+          "5feddc4c4e87d96a",
+          "df71ccf2f59b888d",
+          "8dda6b679d91a461",
+          "69897c456c4814fb",
+          "6300810d786cd230",
+          "edd9c3c540746573",
+          "17faa31a8c02033e"
+        ],
+        "target": [
+          "e3b0c44298fc1c14",
+          "91288759758ef1b5",
+          "7d22ea6de980a370",
+          "0382e486dc9b86f6",
+          "cfb7dad020ee0efd",
+          "72ba258292616f83",
+          "e51d8805e33dc87f",
+          "9e197514d86fd6c7",
+          "9be0c2313994e27a",
+          "4f1323b3f3b24f5b",
+          "7a11626b4f093df9"
+        ],
+        "glossary": [
+          "readme-polyglot"
+        ]
+      },
+      "zh-CN": {
+        "source": [
+          "e3b0c44298fc1c14",
+          "8baf9b60af26fbe6",
+          "27100332390098e6",
+          "8ea7ad6a3f4ac4ea",
+          "5feddc4c4e87d96a",
+          "df71ccf2f59b888d",
+          "8dda6b679d91a461",
+          "69897c456c4814fb",
+          "6300810d786cd230",
+          "edd9c3c540746573",
+          "17faa31a8c02033e"
+        ],
+        "target": [
+          "e3b0c44298fc1c14",
+          "898b0da567830f8c",
+          "aa4dd7dfa34e77df",
+          "33280e6d776f26c4",
+          "9f3bd2176eb8097b",
+          "29da677535ad43fc",
+          "19bd52e3925a15ee",
+          "071636d4d69b65de",
+          "9617e2fc1c1a5af6",
+          "407104f5f9a58ed1",
+          "5486bf45d06d75f0"
+        ],
+        "glossary": [
+          "readme-polyglot"
+        ]
+      }
+    }
+  }
+}
