@@ -226,7 +226,7 @@ describe("translate", () => {
     expect(rep.written).toEqual([]);
     expect(fs.existsSync(path.join(dir, "README.de.md"))).toBe(false);
     expect(read(dir, "README.md")).toBe(SAMPLE);
-    expect(rep.reports[0]).toMatchObject({ status: "planned", translated: 5 });
+    expect(rep.reports[0]).toMatchObject({ status: "planned", translated: 4, copied: 1 });
     expect(rep.reports[0]!.chars).toBeGreaterThan(100);
   });
 

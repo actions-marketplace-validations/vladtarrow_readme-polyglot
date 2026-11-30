@@ -1216,18 +1216,26 @@ function check(opts) {
         const current = sections.map((s) => s.hash);
         const known = new Set(entry.source.filter((h) => !!h));
         const failed = entry.source.filter((h) => h === null).length;
-        const changed = sections.filter((s) => !known.has(s.hash));
-        const removed = entry.source.filter((h) => h && !current.includes(h)).length;
+        const aligned0 = entry.source.length === sections.length;
+        const unmatched = sections.filter((s, i) => !known.has(s.hash) && !(aligned0 && entry.source[i] === null));
+        const gone = entry.source.filter((h) => h && !current.includes(h)).length;
+        const edited = Math.min(unmatched.length, gone);
+        const added = unmatched.length - edited;
+        const removed = gone - edited;
         if (failed)
           add("error", "failed", `${failed} section(s) failed to translate last time`);
-        if (changed.length || removed) {
-          const names = changed.slice(0, 5).map((s) => `"${sectionLabel(s)}"`);
-          const more = changed.length > 5 ? ` and ${changed.length - 5} more` : "";
-          const parts = [
-            ...changed.length ? [`${changed.length} section(s) new or changed: ${names.join(", ")}${more}`] : [],
-            ...removed ? [`${removed} removed`] : []
-          ];
-          add("error", "stale", parts.join("; "));
+        if (unmatched.length || removed) {
+          const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+          const counts = [];
+          if (edited)
+            counts.push(`${plural(edited, "section")} changed`);
+          if (added)
+            counts.push(edited ? `${added} new` : plural(added, "new section"));
+          if (removed)
+            counts.push(edited || added ? `${removed} removed` : `${plural(removed, "section")} removed`);
+          const names = unmatched.slice(0, 5).map((s) => `"${sectionLabel(s)}"`);
+          const more = unmatched.length > 5 ? ` and ${unmatched.length - 5} more` : "";
+          add("error", "stale", `${counts.join(", ")}${names.length ? `: ${names.join(", ")}${more}` : ""}`);
         } else if (!failed && entry.source.join(`
 `) !== current.join(`
 `)) {
@@ -1250,9 +1258,9 @@ function check(opts) {
         }
         const aligned = tSections.length === sections.length;
         if (aligned) {
-          const edited = tSections.filter((t, i) => entry.target[i] !== undefined && entry.target[i] !== t.hash).length;
-          if (edited)
-            add("info", "edited", `${edited} section(s) edited by hand since the last sync (kept on the next run)`);
+          const edited2 = tSections.filter((t, i) => entry.target[i] !== undefined && entry.target[i] !== t.hash).length;
+          if (edited2)
+            add("info", "edited", `${edited2} section(s) edited by hand since the last sync (kept on the next run)`);
           const problems = [];
           sections.forEach((s, i) => {
             if (entry.source[i] !== s.hash)
@@ -1893,7 +1901,10 @@ async function translate(opts) {
       if (opts.dryRun) {
         for (const i of plan.todo) {
           const p = protect(sections[i].body, { ...probe, frontMatter: i === 0 });
-          stats.chars += hasTranslatableText(p) ? p.text.length : 0;
+          if (hasTranslatableText(p)) {
+            stats.chars += p.text.length;
+            stats.requests++;
+          }
         }
         plan.stats = stats;
         return results;
@@ -1924,7 +1935,8 @@ async function translate(opts) {
       throw fatal;
     plans.forEach((plan, k) => {
       const stats = plan.stats ?? { requests: 0, chars: 0 };
-      report.requests += stats.requests;
+      if (!opts.dryRun)
+        report.requests += stats.requests;
       const rep = {
         file: key,
         lang: plan.lang,
@@ -1947,7 +1959,8 @@ async function translate(opts) {
       }
       if (opts.dryRun) {
         rep.status = "planned";
-        rep.translated = plan.todo.length;
+        rep.translated = stats.requests;
+        rep.copied = plan.todo.length - stats.requests;
         rep.reused = sections.length - plan.todo.length;
         return;
       }
@@ -2200,7 +2213,7 @@ function formatTranslate(rep, dryRun) {
         parts.push(`${r.copied} copied`);
       if (r.failed.length)
         parts.push(red(`${r.failed.length} FAILED`));
-      if (r.translated || r.copied)
+      if (r.spansVerified)
         parts.push(`${r.spansVerified} protected spans verified`);
       const state = r.status === "written" ? r.target : dim(`${r.target} (unchanged)`);
       lines.push(`${head}${parts.join(", ")}   ${state}`);

@@ -46,7 +46,7 @@ describe("bundled CLI (node dist/cli.js) end to end against the mock LLM", () =>
     write(dir, "README.md", read(dir, "README.md").replace("Quiet mode", "Silent mode"));
     const stale = await cli(dir, "check");
     expect(stale.code).toBe(1);
-    expect(stale.stdout).toContain('stale: 1 section(s) new or changed: "## Usage"');
+    expect(stale.stdout).toContain(`stale: 1 section changed: "## Usage"`);
 
     mock.reset();
     const second = await cli(dir, "translate");
@@ -99,7 +99,7 @@ describe("bundled CLI (node dist/cli.js) end to end against the mock LLM", () =>
     const dir = project(SAMPLE, { model: undefined });
     const run = await cli(dir, "translate", "--dry-run");
     expect(run.code).toBe(0);
-    expect(run.stdout).toContain("5 to translate, 0 reused");
+    expect(run.stdout).toContain("4 to translate, 0 reused");
     expect(mock.requests.length).toBe(0);
     expect(fs.readdirSync(dir).sort()).toEqual([".readme-polyglot.json", "README.md"]);
   });

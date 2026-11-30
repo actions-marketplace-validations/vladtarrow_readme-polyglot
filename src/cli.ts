@@ -173,7 +173,7 @@ export function formatTranslate(rep: TranslateReport, dryRun: boolean): string {
       const parts = [`${r.translated} translated`, `${r.reused} reused`];
       if (r.copied) parts.push(`${r.copied} copied`);
       if (r.failed.length) parts.push(red(`${r.failed.length} FAILED`));
-      if (r.translated || r.copied) parts.push(`${r.spansVerified} protected spans verified`);
+      if (r.spansVerified) parts.push(`${r.spansVerified} protected spans verified`);
       const state = r.status === "written" ? r.target : dim(`${r.target} (unchanged)`);
       lines.push(`${head}${parts.join(", ")}   ${state}`);
       for (const f of r.failed) lines.push(`${" ".repeat(w + 4)}${red(f.section)}: ${f.problems.join("; ")} ${dim("(kept the source text)")}`);

@@ -376,7 +376,10 @@ export async function translate(opts: TranslateOptions): Promise<TranslateReport
         if (opts.dryRun) {
           for (const i of plan.todo) {
             const p = protect(sections[i]!.body, { ...probe, frontMatter: i === 0 });
-            stats.chars += hasTranslatableText(p) ? p.text.length : 0;
+            if (hasTranslatableText(p)) {
+              stats.chars += p.text.length;
+              stats.requests++;
+            }
           }
           (plan as Plan & { stats?: typeof stats }).stats = stats;
           return results;
@@ -410,7 +413,7 @@ export async function translate(opts: TranslateOptions): Promise<TranslateReport
 
     plans.forEach((plan, k) => {
       const stats = (plan as Plan & { stats?: { requests: number; chars: number } }).stats ?? { requests: 0, chars: 0 };
-      report.requests += stats.requests;
+      if (!opts.dryRun) report.requests += stats.requests;
       const rep: LangReport = {
         file: key,
         lang: plan.lang,
@@ -433,7 +436,8 @@ export async function translate(opts: TranslateOptions): Promise<TranslateReport
       }
       if (opts.dryRun) {
         rep.status = "planned";
-        rep.translated = plan.todo.length;
+        rep.translated = stats.requests;
+        rep.copied = plan.todo.length - stats.requests;
         rep.reused = sections.length - plan.todo.length;
         return;
       }

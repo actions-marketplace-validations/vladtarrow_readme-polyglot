@@ -1,0 +1,43 @@
+$ readme-polyglot translate
+README.md -> zh-CN, es, de, fr, it, pt-BR
+  zh-CN  5 translated, 0 reused, 1 copied, 15 protected spans verified   README.zh-CN.md
+  es     5 translated, 0 reused, 1 copied, 15 protected spans verified   README.es.md
+  de     5 translated, 0 reused, 1 copied, 15 protected spans verified   README.de.md
+  fr     5 translated, 0 reused, 1 copied, 15 protected spans verified   README.fr.md
+  it     5 translated, 0 reused, 1 copied, 15 protected spans verified   README.it.md
+  pt-BR  5 translated, 0 reused, 1 copied, 15 protected spans verified   README.pt-BR.md
+README.md: language bar inserted
+Wrote 8 file(s) with 30 request(s).
+
+# now edit one sentence in the FAQ section of README.md
+$ readme-polyglot check
+README.md
+  zh-CN  stale: 1 section changed: "## FAQ"
+  es     stale: 1 section changed: "## FAQ"
+  de     stale: 1 section changed: "## FAQ"
+  fr     stale: 1 section changed: "## FAQ"
+  it     stale: 1 section changed: "## FAQ"
+  pt-BR  stale: 1 section changed: "## FAQ"
+6 of 6 translation(s) need work. Run: readme-polyglot translate
+exit code 1
+
+$ readme-polyglot translate
+README.md -> zh-CN, es, de, fr, it, pt-BR
+  zh-CN  1 translated, 5 reused   README.zh-CN.md
+  es     1 translated, 5 reused   README.es.md
+  de     1 translated, 5 reused   README.de.md
+  fr     1 translated, 5 reused   README.fr.md
+  it     1 translated, 5 reused   README.it.md
+  pt-BR  1 translated, 5 reused   README.pt-BR.md
+Wrote 7 file(s) with 6 request(s).
+
+$ readme-polyglot check
+README.md
+  zh-CN  ok
+  es     ok
+  de     ok
+  fr     ok
+  it     ok
+  pt-BR  ok
+All 6 translation(s) are up to date.
+exit code 0

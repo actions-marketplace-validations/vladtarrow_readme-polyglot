@@ -82,17 +82,23 @@ export function check(opts: CheckOptions): CheckResult {
         const current = sections.map((s) => s.hash);
         const known = new Set(entry.source.filter((h): h is string => !!h));
         const failed = entry.source.filter((h) => h === null).length;
-        const changed = sections.filter((s) => !known.has(s.hash));
-        const removed = entry.source.filter((h) => h && !current.includes(h)).length;
+        const aligned0 = entry.source.length === sections.length;
+        // Sections with no translation on record (a failed one is reported as "failed" instead).
+        const unmatched = sections.filter((s, i) => !known.has(s.hash) && !(aligned0 && entry.source[i] === null));
+        const gone = entry.source.filter((h) => h && !current.includes(h)).length;
+        const edited = Math.min(unmatched.length, gone);
+        const added = unmatched.length - edited;
+        const removed = gone - edited;
         if (failed) add("error", "failed", `${failed} section(s) failed to translate last time`);
-        if (changed.length || removed) {
-          const names = changed.slice(0, 5).map((s) => `"${sectionLabel(s)}"`);
-          const more = changed.length > 5 ? ` and ${changed.length - 5} more` : "";
-          const parts = [
-            ...(changed.length ? [`${changed.length} section(s) new or changed: ${names.join(", ")}${more}`] : []),
-            ...(removed ? [`${removed} removed`] : []),
-          ];
-          add("error", "stale", parts.join("; "));
+        if (unmatched.length || removed) {
+          const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
+          const counts: string[] = [];
+          if (edited) counts.push(`${plural(edited, "section")} changed`);
+          if (added) counts.push(edited ? `${added} new` : plural(added, "new section"));
+          if (removed) counts.push(edited || added ? `${removed} removed` : `${plural(removed, "section")} removed`);
+          const names = unmatched.slice(0, 5).map((s) => `"${sectionLabel(s)}"`);
+          const more = unmatched.length > 5 ? ` and ${unmatched.length - 5} more` : "";
+          add("error", "stale", `${counts.join(", ")}${names.length ? `: ${names.join(", ")}${more}` : ""}`);
         } else if (!failed && entry.source.join("\n") !== current.join("\n")) {
           add("error", "stale", "sections were reordered");
         }

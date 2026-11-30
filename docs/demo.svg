@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="726" height="901" viewBox="0 0 726 901" role="img" aria-label="Terminal session: readme-polyglot translate, check, translate, check">
+  <title>readme-polyglot: translate, edit one section, check, translate again</title>
+  <rect width="100%" height="100%" rx="10" fill="#0d1117"/>
+  <circle cx="20" cy="18" r="6" fill="#ff5f56"/><circle cx="40" cy="18" r="6" fill="#ffbd2e"/><circle cx="60" cy="18" r="6" fill="#27c93f"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" xml:space="preserve" style="white-space:pre">
+  <text x="18" y="44" fill="#e6edf3" font-weight="bold"><tspan fill="#3fb950">$</tspan>&#160;readme-polyglot&#160;translate</text>
+  <text x="18" y="63" fill="#c9d1d9">README.md&#160;-&gt;&#160;zh-CN,&#160;es,&#160;de,&#160;fr,&#160;it,&#160;pt-BR</text>
+  <text x="18" y="82" fill="#c9d1d9">&#160;&#160;zh-CN&#160;&#160;5&#160;translated,&#160;0&#160;reused,&#160;1&#160;copied,&#160;15&#160;protected&#160;spans&#160;verified&#160;&#160;&#160;README.zh-CN.md</text>
+  <text x="18" y="101" fill="#c9d1d9">&#160;&#160;es&#160;&#160;&#160;&#160;&#160;5&#160;translated,&#160;0&#160;reused,&#160;1&#160;copied,&#160;15&#160;protected&#160;spans&#160;verified&#160;&#160;&#160;README.es.md</text>
+  <text x="18" y="120" fill="#c9d1d9">&#160;&#160;de&#160;&#160;&#160;&#160;&#160;5&#160;translated,&#160;0&#160;reused,&#160;1&#160;copied,&#160;15&#160;protected&#160;spans&#160;verified&#160;&#160;&#160;README.de.md</text>
+  <text x="18" y="139" fill="#c9d1d9">&#160;&#160;fr&#160;&#160;&#160;&#160;&#160;5&#160;translated,&#160;0&#160;reused,&#160;1&#160;copied,&#160;15&#160;protected&#160;spans&#160;verified&#160;&#160;&#160;README.fr.md</text>
+  <text x="18" y="158" fill="#c9d1d9">&#160;&#160;it&#160;&#160;&#160;&#160;&#160;5&#160;translated,&#160;0&#160;reused,&#160;1&#160;copied,&#160;15&#160;protected&#160;spans&#160;verified&#160;&#160;&#160;README.it.md</text>
+  <text x="18" y="177" fill="#c9d1d9">&#160;&#160;pt-BR&#160;&#160;5&#160;translated,&#160;0&#160;reused,&#160;1&#160;copied,&#160;15&#160;protected&#160;spans&#160;verified&#160;&#160;&#160;README.pt-BR.md</text>
+  <text x="18" y="196" fill="#c9d1d9">README.md:&#160;language&#160;bar&#160;inserted</text>
+  <text x="18" y="215" fill="#c9d1d9">Wrote&#160;8&#160;file(s)&#160;with&#160;30&#160;request(s).</text>
+  <text x="18" y="234" fill="#c9d1d9"></text>
+  <text x="18" y="253" fill="#7d8590">#&#160;now&#160;edit&#160;one&#160;sentence&#160;in&#160;the&#160;FAQ&#160;section&#160;of&#160;README.md</text>
+  <text x="18" y="272" fill="#e6edf3" font-weight="bold"><tspan fill="#3fb950">$</tspan>&#160;readme-polyglot&#160;check</text>
+  <text x="18" y="291" fill="#c9d1d9">README.md</text>
+  <text x="18" y="310" fill="#ff7b72">&#160;&#160;zh-CN&#160;&#160;stale:&#160;1&#160;section&#160;changed:&#160;"##&#160;FAQ"</text>
+  <text x="18" y="329" fill="#ff7b72">&#160;&#160;es&#160;&#160;&#160;&#160;&#160;stale:&#160;1&#160;section&#160;changed:&#160;"##&#160;FAQ"</text>
+  <text x="18" y="348" fill="#ff7b72">&#160;&#160;de&#160;&#160;&#160;&#160;&#160;stale:&#160;1&#160;section&#160;changed:&#160;"##&#160;FAQ"</text>
+  <text x="18" y="367" fill="#ff7b72">&#160;&#160;fr&#160;&#160;&#160;&#160;&#160;stale:&#160;1&#160;section&#160;changed:&#160;"##&#160;FAQ"</text>
+  <text x="18" y="386" fill="#ff7b72">&#160;&#160;it&#160;&#160;&#160;&#160;&#160;stale:&#160;1&#160;section&#160;changed:&#160;"##&#160;FAQ"</text>
+  <text x="18" y="405" fill="#ff7b72">&#160;&#160;pt-BR&#160;&#160;stale:&#160;1&#160;section&#160;changed:&#160;"##&#160;FAQ"</text>
+  <text x="18" y="424" fill="#ff7b72">6&#160;of&#160;6&#160;translation(s)&#160;need&#160;work.&#160;Run:&#160;readme-polyglot&#160;translate</text>
+  <text x="18" y="443" fill="#7d8590">exit&#160;code&#160;1</text>
+  <text x="18" y="462" fill="#c9d1d9"></text>
+  <text x="18" y="481" fill="#e6edf3" font-weight="bold"><tspan fill="#3fb950">$</tspan>&#160;readme-polyglot&#160;translate</text>
+  <text x="18" y="500" fill="#c9d1d9">README.md&#160;-&gt;&#160;zh-CN,&#160;es,&#160;de,&#160;fr,&#160;it,&#160;pt-BR</text>
+  <text x="18" y="519" fill="#c9d1d9">&#160;&#160;zh-CN&#160;&#160;1&#160;translated,&#160;5&#160;reused&#160;&#160;&#160;README.zh-CN.md</text>
+  <text x="18" y="538" fill="#c9d1d9">&#160;&#160;es&#160;&#160;&#160;&#160;&#160;1&#160;translated,&#160;5&#160;reused&#160;&#160;&#160;README.es.md</text>
+  <text x="18" y="557" fill="#c9d1d9">&#160;&#160;de&#160;&#160;&#160;&#160;&#160;1&#160;translated,&#160;5&#160;reused&#160;&#160;&#160;README.de.md</text>
+  <text x="18" y="576" fill="#c9d1d9">&#160;&#160;fr&#160;&#160;&#160;&#160;&#160;1&#160;translated,&#160;5&#160;reused&#160;&#160;&#160;README.fr.md</text>
+  <text x="18" y="595" fill="#c9d1d9">&#160;&#160;it&#160;&#160;&#160;&#160;&#160;1&#160;translated,&#160;5&#160;reused&#160;&#160;&#160;README.it.md</text>
+  <text x="18" y="614" fill="#c9d1d9">&#160;&#160;pt-BR&#160;&#160;1&#160;translated,&#160;5&#160;reused&#160;&#160;&#160;README.pt-BR.md</text>
+  <text x="18" y="633" fill="#c9d1d9">Wrote&#160;7&#160;file(s)&#160;with&#160;6&#160;request(s).</text>
+  <text x="18" y="652" fill="#c9d1d9"></text>
+  <text x="18" y="671" fill="#e6edf3" font-weight="bold"><tspan fill="#3fb950">$</tspan>&#160;readme-polyglot&#160;check</text>
+  <text x="18" y="690" fill="#c9d1d9">README.md</text>
+  <text x="18" y="709" fill="#3fb950">&#160;&#160;zh-CN&#160;&#160;ok</text>
+  <text x="18" y="728" fill="#3fb950">&#160;&#160;es&#160;&#160;&#160;&#160;&#160;ok</text>
+  <text x="18" y="747" fill="#3fb950">&#160;&#160;de&#160;&#160;&#160;&#160;&#160;ok</text>
+  <text x="18" y="766" fill="#3fb950">&#160;&#160;fr&#160;&#160;&#160;&#160;&#160;ok</text>
+  <text x="18" y="785" fill="#3fb950">&#160;&#160;it&#160;&#160;&#160;&#160;&#160;ok</text>
+  <text x="18" y="804" fill="#3fb950">&#160;&#160;pt-BR&#160;&#160;ok</text>
+  <text x="18" y="823" fill="#3fb950">All&#160;6&#160;translation(s)&#160;are&#160;up&#160;to&#160;date.</text>
+  <text x="18" y="842" fill="#7d8590">exit&#160;code&#160;0</text>
+  <text x="18" y="887" fill="#7d8590" font-size="11">Real&#160;output&#160;of&#160;node&#160;dist/cli.js&#160;on&#160;examples/sample/README.md.&#160;The&#160;LLM&#160;is&#160;the&#160;local&#160;mock&#160;server&#160;(test/mock-llm.ts).&#160;Regenerate:&#160;bun&#160;run&#160;demo</text>
+  </g>
+</svg>
