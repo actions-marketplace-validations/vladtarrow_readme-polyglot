@@ -16,6 +16,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: vladtarrow/readme-polyglot@v0.1.0
+      - uses: vladtarrow/readme-polyglot@v0.1.1
         with:
           mode: check

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 (2026-11-30)
+
+- Releases: pushing a `v*` tag runs tests and creates a GitHub Release with notes from this changelog and the bundled CLI attached as `readme-polyglot.mjs`.
+- Docs and examples now pin the Action to `vladtarrow/readme-polyglot@v0.1.1`.
+
 ## 0.1.0 (2026-11-30)
 
 First release.

@@ -63,7 +63,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: vladtarrow/readme-polyglot@v0.1.0
+      - uses: vladtarrow/readme-polyglot@v0.1.1
         with:
           model: gpt-4.1-mini
           api-key: ${{ secrets.LLM_API_KEY }}
