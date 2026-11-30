@@ -31,7 +31,7 @@ Options
   --max-output-tokens <n>  output-token limit per request (Anthropic default 4096)
   --dry-run              show what would be translated; no requests, no writes
   --force                re-translate every section
-  --adopt                keep existing untracked translations as they are
+  --adopt                accept the existing translations as they are (tracked or not)
   --overwrite            re-translate existing untracked translations
   --no-switcher          do not insert a language bar where there is none
   --strict               check: warnings fail too

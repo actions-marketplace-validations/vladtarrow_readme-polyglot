@@ -93,9 +93,9 @@ D'autres exemples, dont un workflow de vérification seule pour les dépôts qui
 - **Glossaire.** Les noms de produits et les termes que vous listez restent exactement tels quels.
 - **Barre de langues.** La ligne `**English** | [简体中文](README.zh-CN.md) | …` est insérée et tenue à jour dans chaque fichier.
 - **Les tables des matières continuent de fonctionner.** Un titre lié comme `[Install](#install)` reçoit dans chaque traduction une ancre portant le nom d'origine.
-- **Vos modifications restent.** Corrigez une traduction à la main : elle est conservée jusqu'à ce que la section anglaise change. Les traductions existantes peuvent être reprises avec `--adopt`.
+- **Vos modifications restent.** Corrigez une traduction à la main : elle est conservée jusqu'à ce que la section anglaise change, tant que les titres correspondent (sinon `check` échoue). Les traductions existantes peuvent être reprises avec `--adopt`.
 - **Vérification en CI.** `check` se termine avec le code 1 si une traduction manque ou est obsolète, sans appeler de modèle.
-- **Windows pris en charge à part entière.** Les checkouts CRLF et LF donnent le même hash ; testé sous Windows et Linux.
+- **Windows pris en charge à part entière.** Les checkouts CRLF et LF donnent le même hash ; la CI exécute les tests sous Windows et Linux.
 - **Léger.** Un seul fichier JavaScript, zéro dépendance, aucune télémétrie.
 
 ## Fonctionnement
@@ -168,7 +168,7 @@ Uniquement à l'endpoint du modèle que vous configurez, et seulement les sectio
 Elle est lue depuis une variable d'environnement et envoyée uniquement dans un en-tête de requête vers cet endpoint. Il n'existe pas d'option de ligne de commande pour les clés, elles ne se retrouvent donc pas dans l'historique du shell. L'Action masque la clé dans les logs. Voir [SECURITY.md](SECURITY.md).
 
 **Le modèle peut-il casser mon code ou mes liens ?**
-Il ne les voit jamais sous forme de texte. Si une réponse supprime, modifie ou ajoute un placeholder, un lien, du HTML ou du code, elle est rejetée et relancée. Une section qui continue d'échouer garde le texte anglais, l'exécution se termine avec le code 1, et `check` la signale jusqu'à ce qu'elle soit corrigée.
+Il ne les voit jamais sous forme de texte. Si une réponse supprime, modifie ou ajoute un placeholder, un lien, du HTML ou du code, elle est rejetée et relancée. Une section qui continue d'échouer garde le texte anglais, l'exécution se termine avec le code 1, et `check` la signale jusqu'à ce qu'elle soit corrigée. Il peut toutefois attacher un lien existant à d'autres mots : relisez le texte avant de fusionner.
 
 **Quelle est la qualité des traductions ?**
 Cela dépend du modèle que vous choisissez. readme-polyglot vérifie la structure, pas la formulation, et ne promet rien quant à la qualité de la traduction. Relisez la pull request ; vos corrections sont conservées.

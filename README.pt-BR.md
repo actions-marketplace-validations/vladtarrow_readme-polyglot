@@ -93,9 +93,9 @@ Mais exemplos, incluindo um workflow só de verificação para repositórios que
 - **Glossário.** Nomes de produtos e termos que você listar ficam exatamente como foram escritos.
 - **Barra de idiomas.** A linha `**English** | [简体中文](README.zh-CN.md) | …` é inserida e mantida atualizada em todos os arquivos.
 - **Sumários continuam funcionando.** Um título com link, como `[Install](#install)`, ganha em cada tradução uma âncora com o nome original.
-- **Suas edições ficam.** Corrija uma tradução à mão e ela é mantida até a seção em inglês mudar. Traduções existentes podem ser assumidas com `--adopt`.
+- **Suas edições ficam.** Corrija uma tradução à mão e ela é mantida até a seção em inglês mudar, desde que os títulos continuem iguais (caso contrário, o `check` falha). Traduções existentes podem ser assumidas com `--adopt`.
 - **Verificação no CI.** `check` sai com código 1 quando uma tradução está faltando ou desatualizada, sem chamar nenhum modelo.
-- **Windows de primeira classe.** Checkouts com CRLF e LF geram o mesmo hash; testado no Windows e no Linux.
+- **Windows de primeira classe.** Checkouts com CRLF e LF geram o mesmo hash; a CI roda os testes no Windows e no Linux.
 - **Pequeno.** Um único arquivo JavaScript, zero dependências, sem telemetria.
 
 ## Como funciona
@@ -168,7 +168,7 @@ Só para o endpoint de modelo que você configurar, e só as seções que precis
 Ela é lida de uma variável de ambiente e enviada só como header de requisição para esse endpoint. Não existe flag de linha de comando para chaves, então elas não vão parar no histórico do shell. A Action mascara a chave nos logs. Veja [SECURITY.md](SECURITY.md).
 
 **O modelo pode quebrar meu código ou meus links?**
-Ele nunca os vê como texto. Se uma resposta remover, alterar ou acrescentar um placeholder, um link, HTML ou código, ela é rejeitada e tentada de novo. Uma seção que continua falhando mantém o texto em inglês, a execução termina com código 1 e o `check` aponta o problema até ele ser corrigido.
+Ele nunca os vê como texto. Se uma resposta remover, alterar ou acrescentar um placeholder, um link, HTML ou código, ela é rejeitada e tentada de novo. Uma seção que continua falhando mantém o texto em inglês, a execução termina com código 1 e o `check` aponta o problema até ele ser corrigido. Ainda assim, ele pode ligar um link existente a outras palavras, então revise o texto antes do merge.
 
 **Qual é a qualidade das traduções?**
 Depende do modelo que você escolher. O readme-polyglot verifica a estrutura, não o texto, e não faz nenhuma promessa sobre a qualidade da tradução. Revise o pull request; suas correções são mantidas.

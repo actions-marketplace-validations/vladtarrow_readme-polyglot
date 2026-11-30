@@ -39,6 +39,8 @@ export type SpanKind =
 export interface Protected {
   /** Text with placeholders, sent to the model. */
   text: string;
+  /** Indent in front of a block placeholder, by id (part of what verification compares). */
+  prefixes: Map<number, string>;
   /** Original text of each placeholder, by id. */
   spans: string[];
   kinds: SpanKind[];
@@ -71,6 +73,7 @@ const AUTOLINK =
   /<(?:[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*|[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*)>/y;
 const URL_START = /(?:https?:\/\/[^\s<]|www\.[A-Za-z0-9])/y;
 const URL_BODY = /[^\s<]*/y;
+const EMAIL = /(?:mailto:)?[A-Za-z0-9][A-Za-z0-9._%+-]*@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/y;
 const ENTITY = /&(?:#\d{1,7}|#[xX][0-9a-fA-F]{1,6}|[A-Za-z][A-Za-z0-9]{1,31});/y;
 const EMOJI = /:[a-z0-9_+-]*[a-z][a-z0-9_+-]*:(?![A-Za-z0-9:])/y;
 const MATH_INLINE = /\$(?=[^\s$])(?:\\.|[^$\\\n])*?[^\s$\\]\$(?![\d$])|\$[^\s$\\]\$(?![\d$])/y;
@@ -140,6 +143,7 @@ export function protect(text: string, opts: ProtectOptions = {}): Protected {
   const regions = scan(lines, { frontMatter: opts.frontMatter ?? false });
   const regionAt = new Map(regions.map((r) => [r.start, r]));
   const out: string[] = [];
+  const prefixes = new Map<number, string>();
 
   for (let i = 0; i < lines.length; i++) {
     const region = regionAt.get(i);
@@ -149,6 +153,7 @@ export function protect(text: string, opts: ProtectOptions = {}): Protected {
         out.push(b.add(block, "indented"));
       } else {
         const indent = leadingWs(lines[i]!);
+        if (indent) prefixes.set(b.spans.length, indent);
         out.push(indent + b.add(block.slice(indent.length), region.kind));
       }
       i = region.end;
@@ -165,7 +170,7 @@ export function protect(text: string, opts: ProtectOptions = {}): Protected {
   }
 
   const inline = protectInline(out.join("\n"), b, opts);
-  return { text: inline, spans: b.spans, kinds: b.kinds, open, close };
+  return { text: inline, spans: b.spans, kinds: b.kinds, open, close, prefixes };
 }
 
 /** Index of the ] that closes the [ at `start`, skipping escapes and code spans; -1 if none. */
@@ -539,6 +544,15 @@ function protectInline(src: string, b: Builder, opts: ProtectOptions): string {
       }
     }
 
+    if (/[A-Za-z0-9]/.test(c) && !/[A-Za-z0-9._%+-]/.test(src[i - 1] ?? "")) {
+      const mail = stickyMatch(EMAIL, src, i);
+      if (mail && fits(mail.length)) {
+        out += b.add(mail, "url");
+        i += mail.length;
+        continue;
+      }
+    }
+
     const candidates = termsByFirst.get(c);
     if (candidates && !WORD.test(src[i - 1] ?? "")) {
       const term = candidates.find((t) => src.startsWith(t, i) && !WORD.test(src[i + t.length] ?? "") && fits(t.length));
@@ -584,6 +598,10 @@ function headingLevels(text: string): number[] {
     .filter((l) => l > 0);
 }
 
+function setextLines(text: string): number {
+  return text.split("\n").filter((l) => /^ {0,3}(?:=+|-{2,})[ \t]*$/.test(l)).length;
+}
+
 function tablePipes(text: string): number[] {
   return text
     .split("\n")
@@ -618,6 +636,9 @@ export function checkStructure(input: string, output: string, p: Pick<Protected,
   if (hIn.join(",") !== hOut.join(",")) {
     problems.push(`headings changed: expected levels [${hIn.join(", ")}], got [${hOut.join(", ")}]`);
   }
+  const sIn = setextLines(input);
+  const sOut = setextLines(output);
+  if (sOut > sIn) problems.push("new heading or rule lines (=== or ---) were added");
   const tIn = tablePipes(input);
   const tOut = tablePipes(output);
   if (tIn.join(",") !== tOut.join(",")) problems.push("table rows changed (different number of rows or | separators)");
@@ -653,12 +674,16 @@ export function restore(output: string, p: Protected, overrides: ReadonlyMap<num
   return result + output.slice(last);
 }
 
-const UNVERIFIED: ReadonlySet<SpanKind> = new Set<SpanKind>(["switcher", "glossary"]);
+// Glossary terms are restored by construction; extra mentions of a term are harmless.
+const UNVERIFIED: ReadonlySet<SpanKind> = new Set<SpanKind>(["glossary"]);
 
 /** Protected spans of a text as a sorted list, for byte-identical comparison. */
 export function protectedSpans(text: string, opts: ProtectOptions = {}): string[] {
   const p = protect(text, opts);
-  return p.spans.filter((_, id) => !UNVERIFIED.has(p.kinds[id]!)).sort();
+  return p.spans
+    .map((s, id) => (p.kinds[id] === "switcher" ? "<language bar>" : (p.prefixes.get(id) ?? "") + s))
+    .filter((_, id) => !UNVERIFIED.has(p.kinds[id]!))
+    .sort();
 }
 
 export interface SpanDiff {

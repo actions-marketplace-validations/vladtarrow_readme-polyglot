@@ -166,7 +166,7 @@ function serializeLock(lock) {
 }
 
 // src/markdown/scan.ts
-var FENCE_OPEN = /^(\s*)(`{3,}|~{3,})(.*)$/;
+var FENCE_OPEN = /^(\s*(?:(?:[-+*]|\d{1,9}[.)])[ \t]+)*)(`{3,}|~{3,})(.*)$/;
 var FENCE_CLOSE = /^\s*(`{3,}|~{3,})\s*$/;
 var RAW_OPEN = /^ {0,3}<(pre|script|style|textarea)(?=[\s>]|$)/i;
 var LIST_ITEM = /^( {0,3})([-+*]|\d{1,9}[.)])( +|\t|$)/;
@@ -240,6 +240,9 @@ function scan(lines, opts = {}) {
     }
     const fence = FENCE_OPEN.exec(line);
     if (fence && !(fence[2].startsWith("`") && fence[3].includes("`"))) {
+      const opener = LIST_ITEM.exec(line);
+      if (opener)
+        listIndent = opener[1].length + opener[2].length + 1;
       const ch = fence[2][0];
       const len = fence[2].length;
       let j = i + 1;
@@ -400,7 +403,15 @@ import path2 from "node:path";
 var TOKEN = String.raw`(?:\*\*\[[^\]\n]+\]\([^)\s]+\)\*\*|\*\*[^*|\n]+\*\*|\[[^\]\n]+\]\([^)\s]+\))`;
 var SWITCHER_RE = new RegExp(String.raw`^\s*${TOKEN}(?:\s*[|·•]\s*${TOKEN})+\s*$`);
 var LINK_TARGET = /\]\(([^)\s]+)\)/g;
-var LANG_FILE = /[._-][a-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})?\.(?:md|markdown|mdx)$/i;
+var LANG_FILE = /^(.*?)[._-]([a-z]{2,3}(?:[-_](?:[A-Za-z]{2}|[A-Z][a-z]{3}|\d{3}))?)\.(md|markdown|mdx)$/;
+var PLAIN_FILE = /^(.*)\.(md|markdown|mdx)$/i;
+function stemOf(target) {
+  const t = target.replace(/#.*$/, "").replace(/^\.\//, "");
+  const m = LANG_FILE.exec(t);
+  if (m)
+    return { stem: m[1].toLowerCase(), lang: true };
+  return { stem: (PLAIN_FILE.exec(t)?.[1] ?? t).toLowerCase(), lang: false };
+}
 var LABEL = /\*\*\[([^\]\n]+)\]\([^)\s]+\)\*\*|\*\*([^*|\n]+)\*\*|\[([^\]\n]+)\]\(/g;
 var MD_FILE = /\.(?:md|markdown|mdx)(?:#[^)\s]*)?$/i;
 function isSwitcherLine(line) {
@@ -409,11 +420,14 @@ function isSwitcherLine(line) {
   const targets = [...line.matchAll(LINK_TARGET)].map((m) => m[1]);
   if (targets.length === 0)
     return false;
-  if (!targets.every((t) => MD_FILE.test(t) && !/^[a-z][a-z0-9+.-]*:/i.test(t)))
+  if (!targets.every((t) => MD_FILE.test(t) && !/^[a-z][a-z0-9+.-]*:|^[/\\]/i.test(t)))
     return false;
-  if (targets.some((t) => LANG_FILE.test(t.replace(/#.*$/, ""))))
-    return true;
+  const stems = targets.map(stemOf);
+  if (new Set(stems.map((s) => s.stem)).size !== 1)
+    return false;
   const labels = [...line.matchAll(LABEL)].map((m) => (m[1] ?? m[2] ?? m[3] ?? "").trim());
+  if (stems.some((s) => s.lang) && targets.length >= 2)
+    return true;
   return labels.some((l) => KNOWN_LABELS.has(l));
 }
 function findSwitcher(lines) {
@@ -500,6 +514,7 @@ var TAG = /<\/?[A-Za-z][A-Za-z0-9-]*(?:\s+[A-Za-z_:][\w.:-]*(?:\s*=\s*(?:"[^"]*"
 var AUTOLINK = /<(?:[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*|[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*)>/y;
 var URL_START = /(?:https?:\/\/[^\s<]|www\.[A-Za-z0-9])/y;
 var URL_BODY = /[^\s<]*/y;
+var EMAIL = /(?:mailto:)?[A-Za-z0-9][A-Za-z0-9._%+-]*@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/y;
 var ENTITY = /&(?:#\d{1,7}|#[xX][0-9a-fA-F]{1,6}|[A-Za-z][A-Za-z0-9]{1,31});/y;
 var EMOJI = /:[a-z0-9_+-]*[a-z][a-z0-9_+-]*:(?![A-Za-z0-9:])/y;
 var MATH_INLINE = /\$(?=[^\s$])(?:\\.|[^$\\\n])*?[^\s$\\]\$(?![\d$])|\$[^\s$\\]\$(?![\d$])/y;
@@ -570,6 +585,7 @@ function protect(text, opts = {}) {
   const regions = scan(lines, { frontMatter: opts.frontMatter ?? false });
   const regionAt = new Map(regions.map((r) => [r.start, r]));
   const out = [];
+  const prefixes = new Map;
   for (let i = 0;i < lines.length; i++) {
     const region = regionAt.get(i);
     if (region) {
@@ -579,6 +595,8 @@ function protect(text, opts = {}) {
         out.push(b.add(block, "indented"));
       } else {
         const indent2 = leadingWs(lines[i]);
+        if (indent2)
+          prefixes.set(b.spans.length, indent2);
         out.push(indent2 + b.add(block.slice(indent2.length), region.kind));
       }
       i = region.end;
@@ -599,7 +617,7 @@ function protect(text, opts = {}) {
   }
   const inline = protectInline(out.join(`
 `), b, opts);
-  return { text: inline, spans: b.spans, kinds: b.kinds, open, close };
+  return { text: inline, spans: b.spans, kinds: b.kinds, open, close, prefixes };
 }
 function matchBracket(src, start, limit = 2000) {
   let depth = 0;
@@ -959,6 +977,14 @@ function protectInline(src, b, opts) {
         continue;
       }
     }
+    if (/[A-Za-z0-9]/.test(c) && !/[A-Za-z0-9._%+-]/.test(src[i - 1] ?? "")) {
+      const mail = stickyMatch(EMAIL, src, i);
+      if (mail && fits(mail.length)) {
+        out += b.add(mail, "url");
+        i += mail.length;
+        continue;
+      }
+    }
     const candidates = termsByFirst.get(c);
     if (candidates && !WORD.test(src[i - 1] ?? "")) {
       const term = candidates.find((t) => src.startsWith(t, i) && !WORD.test(src[i + t.length] ?? "") && fits(t.length));
@@ -993,6 +1019,10 @@ function headingLevels(text) {
   return text.split(`
 `).map((l) => headingLevel(l)).filter((l) => l > 0);
 }
+function setextLines(text) {
+  return text.split(`
+`).filter((l) => /^ {0,3}(?:=+|-{2,})[ \t]*$/.test(l)).length;
+}
 function tablePipes(text) {
   return text.split(`
 `).filter((l) => l.trimStart().startsWith("|")).map((l) => (l.replace(/\\\|/g, "").match(/\|/g) ?? []).length);
@@ -1021,6 +1051,10 @@ function checkStructure(input, output, p) {
   if (hIn.join(",") !== hOut.join(",")) {
     problems.push(`headings changed: expected levels [${hIn.join(", ")}], got [${hOut.join(", ")}]`);
   }
+  const sIn = setextLines(input);
+  const sOut = setextLines(output);
+  if (sOut > sIn)
+    problems.push("new heading or rule lines (=== or ---) were added");
   const tIn = tablePipes(input);
   const tOut = tablePipes(output);
   if (tIn.join(",") !== tOut.join(","))
@@ -1053,10 +1087,10 @@ function restore(output, p, overrides = new Map) {
   }
   return result + output.slice(last);
 }
-var UNVERIFIED = new Set(["switcher", "glossary"]);
+var UNVERIFIED = new Set(["glossary"]);
 function protectedSpans(text, opts = {}) {
   const p = protect(text, opts);
-  return p.spans.filter((_, id) => !UNVERIFIED.has(p.kinds[id])).sort();
+  return p.spans.map((s, id) => p.kinds[id] === "switcher" ? "<language bar>" : (p.prefixes.get(id) ?? "") + s).filter((_, id) => !UNVERIFIED.has(p.kinds[id])).sort();
 }
 function diffSpans(expected, actual) {
   const count = new Map;
@@ -1279,7 +1313,7 @@ function check(opts) {
             add("warning", "integrity", `code, links or markup differ from ${key} in ${problems.length} section(s): ${problems.slice(0, 3).join("; ")}`);
           }
         } else {
-          add("warning", "edited", `${targetKey} has ${tSections.length} sections, ${key} has ${sections.length}; edited sections will be re-translated`);
+          add("error", "edited", `${targetKey} has ${tSections.length} sections, ${key} has ${sections.length}: its headings no longer match, so hand-edited sections would be re-translated. Make the headings match again.`);
         }
       }
       const mine = issues.slice(before);
@@ -1511,6 +1545,7 @@ function openaiCompatible(cfg, env, log) {
   const key = official ? requireKey(env, keyEnv, "OpenAI") : env[keyEnv];
   const model = requireModel(cfg, official ? "gpt-4.1-mini" : "qwen2.5:7b");
   const url = `${base}/chat/completions`;
+  let tokenField = "max_tokens";
   const fallback = withTemperatureFallback(cfg.temperature !== undefined);
   const http = { timeoutMs: cfg.timeoutMs, retryBaseMs: cfg.retryBaseMs, log };
   return {
@@ -1522,8 +1557,11 @@ function openaiCompatible(cfg, env, log) {
         model,
         messages: [{ role: "system", content: req.system }, ...req.messages],
         ...sendTemp ? { temperature: cfg.temperature } : {},
-        ...cfg.maxOutputTokens ? { max_tokens: cfg.maxOutputTokens } : {}
+        ...cfg.maxOutputTokens ? { [tokenField]: cfg.maxOutputTokens } : {}
       }, http).catch((e) => {
+        if (e instanceof ProviderError && e.status === 400 && tokenField === "max_tokens" && /max_completion_tokens/.test(e.message)) {
+          tokenField = "max_completion_tokens";
+        }
         if (e instanceof ProviderError && e.status === 404 && !/\/v\d+$/.test(base)) {
           throw new ProviderError(`${e.message} (OpenAI-compatible servers usually want a base URL ending in /v1, e.g. http://localhost:11434/v1)`, 404);
         }
@@ -1839,7 +1877,14 @@ async function translate(opts) {
       if (fs4.existsSync(targetPath)) {
         plan.existing = fs4.readFileSync(targetPath, "utf8");
         const tSections = splitSections(normalizeText(plan.existing).text);
-        if (opts.force) {} else if (entry) {
+        if (opts.force) {} else if (opts.adopt) {
+          if (tSections.length !== sections.length) {
+            plan.skip = `cannot adopt: ${targetKey} has ${tSections.length} sections, ${key} has ${sections.length}`;
+          } else {
+            tSections.forEach((t, i) => plan.bodies[i] = t.body);
+            plan.note = "adopted existing translation";
+          }
+        } else if (entry) {
           const { map, aligned } = reuseMap(entry, tSections);
           if (!aligned)
             plan.note = "section structure changed since last sync; unmatched sections are re-translated";
@@ -1850,13 +1895,6 @@ async function translate(opts) {
             if (hit !== undefined && !changedTerms.some((t) => s.body.includes(t)))
               plan.bodies[i] = hit;
           });
-        } else if (opts.adopt) {
-          if (tSections.length !== sections.length) {
-            plan.skip = `cannot adopt: ${targetKey} has ${tSections.length} sections, ${key} has ${sections.length}`;
-          } else {
-            tSections.forEach((t, i) => plan.bodies[i] = t.body);
-            plan.note = "adopted existing translation";
-          }
         } else if (!opts.overwrite) {
           plan.skip = `${targetKey} exists but is not in ${cfg.lockfile}; run with --adopt to keep it as is, or --overwrite to re-translate it`;
         }
@@ -2158,6 +2196,10 @@ ${res.ok ? "All translations are up to date." : `${res.checked.filter((c) => c.s
   }
   const branch = input(env, "branch") || `readme-polyglot/${base}`;
   const owner = repo.split("/")[0];
+  if (branch === base) {
+    cmd("error", `The translation branch must differ from the base branch (both are "${base}"). This Action never pushes to the base.`);
+    return 1;
+  }
   const paths = new Set([toKey(cwd, cfg.lockfile)]);
   for (const f of cfg.files) {
     const key = toKey(cwd, f);
@@ -2173,9 +2215,17 @@ ${res.ok ? "All translations are up to date." : `${res.checked.filter((c) => c.s
     cmd("warning", `could not query origin for ${branch}: ${e.message}`);
   }
   let openPr;
-  if (tip && token) {
+  if (tip) {
+    if (!token) {
+      cmd("error", `${branch} already exists and there is no github-token to check for an open pull request.`);
+      return 1;
+    }
     const res = await api(env, token, "GET", `/repos/${repo}/pulls?state=open&head=${encodeURIComponent(`${owner}:${branch}`)}&base=${encodeURIComponent(base)}`);
-    if (res.status === 200 && Array.isArray(res.json) && res.json.length)
+    if (res.status !== 200 || !Array.isArray(res.json)) {
+      cmd("error", `Could not list pull requests for ${branch} (HTTP ${res.status}); nothing was pushed.`);
+      return 1;
+    }
+    if (res.json.length)
       openPr = res.json[0];
   }
   if (tip) {

@@ -37,7 +37,7 @@ export interface TranslateOptions {
   dryRun?: boolean;
   /** Re-translate every section. */
   force?: boolean;
-  /** Accept existing untracked translations as up to date (sections matched by position). */
+  /** Accept the existing translations as up to date, tracked or not (sections matched by position). */
   adopt?: boolean;
   /** Re-translate existing untracked translations from scratch. */
   overwrite?: boolean;
@@ -340,6 +340,13 @@ export async function translate(opts: TranslateOptions): Promise<TranslateReport
         const tSections = splitSections(normalizeText(plan.existing).text);
         if (opts.force) {
           // translate everything
+        } else if (opts.adopt) {
+          if (tSections.length !== sections.length) {
+            plan.skip = `cannot adopt: ${targetKey} has ${tSections.length} sections, ${key} has ${sections.length}`;
+          } else {
+            tSections.forEach((t, i) => (plan.bodies[i] = t.body));
+            plan.note = "adopted existing translation";
+          }
         } else if (entry) {
           const { map, aligned } = reuseMap(entry, tSections);
           if (!aligned) plan.note = "section structure changed since last sync; unmatched sections are re-translated";
@@ -349,13 +356,6 @@ export async function translate(opts: TranslateOptions): Promise<TranslateReport
             const hit = map.get(s.hash);
             if (hit !== undefined && !changedTerms.some((t) => s.body.includes(t))) plan.bodies[i] = hit;
           });
-        } else if (opts.adopt) {
-          if (tSections.length !== sections.length) {
-            plan.skip = `cannot adopt: ${targetKey} has ${tSections.length} sections, ${key} has ${sections.length}`;
-          } else {
-            tSections.forEach((t, i) => (plan.bodies[i] = t.body));
-            plan.note = "adopted existing translation";
-          }
         } else if (!opts.overwrite) {
           plan.skip = `${targetKey} exists but is not in ${cfg.lockfile}; run with --adopt to keep it as is, or --overwrite to re-translate it`;
         }

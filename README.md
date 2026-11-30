@@ -93,9 +93,9 @@ More examples, including a check-only workflow for repositories that translate l
 - **Glossary.** Product names and terms you list stay exactly as written.
 - **Language bar.** The `**English** | [简体中文](README.zh-CN.md) | …` line is inserted and kept up to date in every file.
 - **Tables of contents keep working.** A linked heading such as `[Install](#install)` gets an anchor with the original name in each translation.
-- **Your edits stay.** Fix a translation by hand and it is kept until the English section changes. Existing translations can be taken over with `--adopt`.
+- **Your edits stay.** Fix a translation by hand and it is kept until the English section changes, as long as the headings still match (`check` fails if they don't). Existing translations can be taken over with `--adopt`.
 - **CI check.** `check` exits 1 when a translation is missing or stale, without calling a model.
-- **Windows first-class.** CRLF and LF checkouts hash the same; tested on Windows and Linux.
+- **Windows first-class.** CRLF and LF checkouts hash the same; CI runs the tests on Windows and Linux.
 - **Small.** One JavaScript file, zero dependencies, no telemetry.
 
 ## How it works
@@ -168,7 +168,7 @@ Only to the model endpoint you configure, and only the sections that need transl
 It is read from an environment variable and sent only as a request header to that endpoint. There is no command-line flag for keys, so they do not end up in shell history. The Action masks the key in logs. See [SECURITY.md](SECURITY.md).
 
 **Can the model break my code or links?**
-It never sees them as text. If an answer drops, changes or adds a placeholder, a link, HTML or code, it is rejected and retried. A section that keeps failing keeps the English text, the run exits with code 1, and `check` reports it until it is fixed.
+It never sees them as text. If an answer drops, changes or adds a placeholder, a link, HTML or code, it is rejected and retried. A section that keeps failing keeps the English text, the run exits with code 1, and `check` reports it until it is fixed. It can still attach an existing link to different words, so read the wording before merging.
 
 **How good are the translations?**
 That depends on the model you choose. readme-polyglot checks structure, not wording, and makes no claim about translation quality. Review the pull request; your fixes are kept.

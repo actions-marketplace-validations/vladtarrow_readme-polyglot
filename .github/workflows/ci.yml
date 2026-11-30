@@ -30,6 +30,6 @@ jobs:
       - run: bun run build
       - name: Committed dist/ matches the sources
         run: git diff --exit-code -- dist
-      - run: bun test
+      - run: bun run test
       - name: This repo's own README translations are in sync
         run: node dist/cli.js check --strict

@@ -93,9 +93,9 @@ Más ejemplos, incluido un workflow que solo comprueba para repositorios que tra
 - **Glosario.** Los nombres de producto y términos que indiques se mantienen tal cual.
 - **Barra de idiomas.** La línea `**English** | [简体中文](README.zh-CN.md) | …` se inserta y se mantiene actualizada en cada archivo.
 - **Las tablas de contenido siguen funcionando.** Un encabezado enlazado como `[Install](#install)` recibe en cada traducción un ancla con el nombre original.
-- **Tus cambios se respetan.** Corrige una traducción a mano y se conserva hasta que cambie la sección en inglés. Puedes incorporar traducciones existentes con `--adopt`.
+- **Tus cambios se respetan.** Corrige una traducción a mano y se conserva hasta que cambie la sección en inglés, siempre que los encabezados sigan coincidiendo (si no, `check` falla). Puedes incorporar traducciones existentes con `--adopt`.
 - **Comprobación en CI.** `check` sale con código 1 si falta una traducción o está desactualizada, sin llamar a ningún modelo.
-- **Windows como plataforma de primera.** Los checkouts con CRLF y LF dan el mismo hash; probado en Windows y Linux.
+- **Windows como plataforma de primera.** Los checkouts con CRLF y LF dan el mismo hash; la CI ejecuta las pruebas en Windows y Linux.
 - **Ligero.** Un solo archivo JavaScript, cero dependencias, sin telemetría.
 
 ## Cómo funciona
@@ -168,7 +168,7 @@ Solo al endpoint del modelo que configures, y solo las secciones que necesitan t
 Se lee de una variable de entorno y se envía solo como cabecera de la petición a ese endpoint. No hay ningún flag de línea de comandos para claves, así que no acaban en el historial de la shell. La Action enmascara la clave en los logs. Consulta [SECURITY.md](SECURITY.md).
 
 **¿Puede el modelo romper mi código o mis enlaces?**
-Nunca los ve como texto. Si una respuesta omite, cambia o añade un marcador, un enlace, HTML o código, se rechaza y se reintenta. Una sección que sigue fallando conserva el texto en inglés, la ejecución termina con código 1 y `check` lo informa hasta que se corrija.
+Nunca los ve como texto. Si una respuesta omite, cambia o añade un marcador, un enlace, HTML o código, se rechaza y se reintenta. Una sección que sigue fallando conserva el texto en inglés, la ejecución termina con código 1 y `check` lo informa hasta que se corrija. Aun así, puede asociar un enlace existente a otras palabras, así que revisa el texto antes de hacer merge.
 
 **¿Qué tan buenas son las traducciones?**
 Depende del modelo que elijas. readme-polyglot comprueba la estructura, no la redacción, y no promete nada sobre la calidad de la traducción. Revisa el pull request; tus correcciones se conservan.

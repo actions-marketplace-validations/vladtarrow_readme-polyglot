@@ -145,6 +145,7 @@ export function openaiCompatible(cfg: Config, env: Env, log?: (m: string) => voi
   const key = official ? requireKey(env, keyEnv, "OpenAI") : env[keyEnv];
   const model = requireModel(cfg, official ? "gpt-4.1-mini" : "qwen2.5:7b");
   const url = `${base}/chat/completions`;
+  let tokenField: "max_tokens" | "max_completion_tokens" = "max_tokens";
   const fallback = withTemperatureFallback(cfg.temperature !== undefined);
   const http = { timeoutMs: cfg.timeoutMs, retryBaseMs: cfg.retryBaseMs, log };
   return {
@@ -160,10 +161,14 @@ export function openaiCompatible(cfg: Config, env: Env, log?: (m: string) => voi
             model,
             messages: [{ role: "system", content: req.system }, ...req.messages],
             ...(sendTemp ? { temperature: cfg.temperature } : {}),
-            ...(cfg.maxOutputTokens ? { max_tokens: cfg.maxOutputTokens } : {}),
+            ...(cfg.maxOutputTokens ? { [tokenField]: cfg.maxOutputTokens } : {}),
           },
           http,
         ).catch((e: unknown) => {
+          // Newer OpenAI models want max_completion_tokens; local servers know max_tokens.
+          if (e instanceof ProviderError && e.status === 400 && tokenField === "max_tokens" && /max_completion_tokens/.test(e.message)) {
+            tokenField = "max_completion_tokens";
+          }
           if (e instanceof ProviderError && e.status === 404 && !/\/v\d+$/.test(base)) {
             throw new ProviderError(`${e.message} (OpenAI-compatible servers usually want a base URL ending in /v1, e.g. http://localhost:11434/v1)`, 404);
           }

@@ -164,6 +164,10 @@ export async function run(env: Env = process.env): Promise<number> {
   }
   const branch = input(env, "branch") || `readme-polyglot/${base}`;
   const owner = repo.split("/")[0]!;
+  if (branch === base) {
+    cmd("error", `The translation branch must differ from the base branch (both are "${base}"). This Action never pushes to the base.`);
+    return 1;
+  }
 
   // Tracked files the run may change.
   const paths = new Set<string>([toKey(cwd, cfg.lockfile)]);
@@ -182,9 +186,18 @@ export async function run(env: Env = process.env): Promise<number> {
     cmd("warning", `could not query origin for ${branch}: ${(e as Error).message}`);
   }
   let openPr: { number: number; html_url: string } | undefined;
-  if (tip && token) {
+  if (tip) {
+    // Without knowing whether a PR is open we could undo edits made in it, so stop instead.
+    if (!token) {
+      cmd("error", `${branch} already exists and there is no github-token to check for an open pull request.`);
+      return 1;
+    }
     const res = await api(env, token, "GET", `/repos/${repo}/pulls?state=open&head=${encodeURIComponent(`${owner}:${branch}`)}&base=${encodeURIComponent(base)}`);
-    if (res.status === 200 && Array.isArray(res.json) && res.json.length) openPr = res.json[0] as typeof openPr;
+    if (res.status !== 200 || !Array.isArray(res.json)) {
+      cmd("error", `Could not list pull requests for ${branch} (HTTP ${res.status}); nothing was pushed.`);
+      return 1;
+    }
+    if (res.json.length) openPr = res.json[0] as typeof openPr;
   }
   if (tip) {
     git(cwd, ["fetch", "--no-tags", "--depth=1", "origin", `refs/heads/${branch}`]);

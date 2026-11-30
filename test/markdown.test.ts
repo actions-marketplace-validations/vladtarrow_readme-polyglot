@@ -241,10 +241,10 @@ describe("output checks", () => {
     expect(verifySpans("Visit https://example.com for more.", restore(out, q))).toEqual([]);
   });
 
-  test("protectedSpans ignores the language bar and glossary terms", () => {
+  test("protectedSpans counts language bars but not their links, and ignores glossary terms", () => {
     const a = protectedSpans("**English** | [Deutsch](README.de.md)\n\ntiny-cli `x`", { glossary: ["tiny-cli"] });
     const b = protectedSpans("[English](README.md) | **Deutsch**\n\ntiny-cli `x`", { glossary: ["tiny-cli"] });
-    expect(a).toEqual(["`x`"]);
+    expect(a).toEqual(["<language bar>", "`x`"]);
     expect(b).toEqual(a);
   });
 });

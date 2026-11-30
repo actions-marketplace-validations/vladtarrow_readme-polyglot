@@ -11,7 +11,17 @@ import { regionMask, scan } from "./markdown/scan.ts";
 const TOKEN = String.raw`(?:\*\*\[[^\]\n]+\]\([^)\s]+\)\*\*|\*\*[^*|\n]+\*\*|\[[^\]\n]+\]\([^)\s]+\))`;
 const SWITCHER_RE = new RegExp(String.raw`^\s*${TOKEN}(?:\s*[|·•]\s*${TOKEN})+\s*$`);
 const LINK_TARGET = /\]\(([^)\s]+)\)/g;
-const LANG_FILE = /[._-][a-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})?\.(?:md|markdown|mdx)$/i;
+/** README.de.md, README-zh-CN.md, README_pt_BR.md: stem, language suffix, extension. */
+const LANG_FILE = /^(.*?)[._-]([a-z]{2,3}(?:[-_](?:[A-Za-z]{2}|[A-Z][a-z]{3}|\d{3}))?)\.(md|markdown|mdx)$/;
+const PLAIN_FILE = /^(.*)\.(md|markdown|mdx)$/i;
+
+/** The file stem without a language suffix: "docs/README.de.md" -> "docs/README". */
+function stemOf(target: string): { stem: string; lang: boolean } {
+  const t = target.replace(/#.*$/, "").replace(/^\.\//, "");
+  const m = LANG_FILE.exec(t);
+  if (m) return { stem: m[1]!.toLowerCase(), lang: true };
+  return { stem: (PLAIN_FILE.exec(t)?.[1] ?? t).toLowerCase(), lang: false };
+}
 /** Token labels: **Label**, **[Label](x)** or [Label](x). */
 const LABEL = /\*\*\[([^\]\n]+)\]\([^)\s]+\)\*\*|\*\*([^*|\n]+)\*\*|\[([^\]\n]+)\]\(/g;
 const MD_FILE = /\.(?:md|markdown|mdx)(?:#[^)\s]*)?$/i;
@@ -21,10 +31,14 @@ export function isSwitcherLine(line: string): boolean {
   if (!SWITCHER_RE.test(line)) return false;
   const targets = [...line.matchAll(LINK_TARGET)].map((m) => m[1]!);
   if (targets.length === 0) return false;
-  if (!targets.every((t) => MD_FILE.test(t) && !/^[a-z][a-z0-9+.-]*:/i.test(t))) return false;
-  if (targets.some((t) => LANG_FILE.test(t.replace(/#.*$/, "")))) return true;
-  // Two-language setups: the translation links only to README.md, so look at the labels.
+  // Relative links to Markdown files only (no scheme, no //host, no absolute path).
+  if (!targets.every((t) => MD_FILE.test(t) && !/^[a-z][a-z0-9+.-]*:|^[/\\]/i.test(t))) return false;
+  // Every link must point at a variant of the same file: README.md, README.de.md, README.zh-CN.md...
+  const stems = targets.map(stemOf);
+  if (new Set(stems.map((s) => s.stem)).size !== 1) return false;
   const labels = [...line.matchAll(LABEL)].map((m) => (m[1] ?? m[2] ?? m[3] ?? "").trim());
+  if (stems.some((s) => s.lang) && targets.length >= 2) return true;
+  // One link (two-language setup, or a bar with one translation): require a known language label.
   return labels.some((l) => KNOWN_LABELS.has(l));
 }
 

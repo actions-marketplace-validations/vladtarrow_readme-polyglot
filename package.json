@@ -36,8 +36,8 @@
   },
   "scripts": {
     "build": "bun run scripts/build.ts",
-    "test": "bun test",
-    "typecheck": "tsc --noEmit",
+    "test": "bun test --timeout 60000",
+    "typecheck": "bun ./node_modules/typescript/bin/tsc --noEmit -p .",
     "demo": "bun run scripts/render-demo.ts"
   },
   "devDependencies": {

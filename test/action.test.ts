@@ -189,6 +189,14 @@ describe("GitHub Action (node dist/action.js) with a local origin and a mock Git
     expect(run.stdout).toContain("::error file=README.de.md::README.de.md does not exist");
   });
 
+  test("refuses to use the base branch as the translation branch", async () => {
+    const before = git(origin, "rev-parse", "main");
+    const run = await runAction({ branch: "main" });
+    expect(run.code).toBe(1);
+    expect(run.stdout).toContain("must differ from the base branch");
+    expect(git(origin, "rev-parse", "main")).toBe(before);
+  });
+
   test("mode pr refuses to run on pull_request events", async () => {
     const ws = path.join(root, `ws${n++}`);
     git(root, "clone", "-q", origin, ws);

@@ -14,7 +14,7 @@ export interface Region {
   end: number;
 }
 
-const FENCE_OPEN = /^(\s*)(`{3,}|~{3,})(.*)$/;
+const FENCE_OPEN = /^(\s*(?:(?:[-+*]|\d{1,9}[.)])[ \t]+)*)(`{3,}|~{3,})(.*)$/;
 const FENCE_CLOSE = /^\s*(`{3,}|~{3,})\s*$/;
 const RAW_OPEN = /^ {0,3}<(pre|script|style|textarea)(?=[\s>]|$)/i;
 const LIST_ITEM = /^( {0,3})([-+*]|\d{1,9}[.)])( +|\t|$)/;
@@ -105,6 +105,8 @@ export function scan(lines: string[], opts: ScanOptions = {}): Region[] {
 
     const fence = FENCE_OPEN.exec(line);
     if (fence && !(fence[2]!.startsWith("`") && fence[3]!.includes("`"))) {
+      const opener = LIST_ITEM.exec(line);
+      if (opener) listIndent = opener[1]!.length + opener[2]!.length + 1;
       const ch = fence[2]![0]!;
       const len = fence[2]!.length;
       let j = i + 1;

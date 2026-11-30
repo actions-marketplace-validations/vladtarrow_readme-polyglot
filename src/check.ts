@@ -136,7 +136,11 @@ export function check(opts: CheckOptions): CheckResult {
             add("warning", "integrity", `code, links or markup differ from ${key} in ${problems.length} section(s): ${problems.slice(0, 3).join("; ")}`);
           }
         } else {
-          add("warning", "edited", `${targetKey} has ${tSections.length} sections, ${key} has ${sections.length}; edited sections will be re-translated`);
+          add(
+            "error",
+            "edited",
+            `${targetKey} has ${tSections.length} sections, ${key} has ${sections.length}: its headings no longer match, so hand-edited sections would be re-translated. Make the headings match again.`,
+          );
         }
       }
 

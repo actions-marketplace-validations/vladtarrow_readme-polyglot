@@ -93,9 +93,9 @@ Weitere Beispiele, darunter ein reiner Check-Workflow für Repositories, die lok
 - **Glossar.** Produktnamen und Begriffe, die du auflistest, bleiben genau so, wie sie geschrieben sind.
 - **Sprachleiste.** Die Zeile `**English** | [简体中文](README.zh-CN.md) | …` wird in jede Datei eingefügt und aktuell gehalten.
 - **Inhaltsverzeichnisse funktionieren weiter.** Eine verlinkte Überschrift wie `[Install](#install)` bekommt in jeder Übersetzung einen Anker mit dem ursprünglichen Namen.
-- **Deine Änderungen bleiben.** Korrigierst du eine Übersetzung von Hand, bleibt sie erhalten, bis sich der englische Abschnitt ändert. Vorhandene Übersetzungen lassen sich mit `--adopt` übernehmen.
+- **Deine Änderungen bleiben.** Korrigierst du eine Übersetzung von Hand, bleibt sie erhalten, bis sich der englische Abschnitt ändert, solange die Überschriften übereinstimmen (sonst schlägt `check` fehl). Vorhandene Übersetzungen lassen sich mit `--adopt` übernehmen.
 - **CI-Check.** `check` beendet sich mit 1, wenn eine Übersetzung fehlt oder veraltet ist, ohne ein Modell aufzurufen.
-- **Windows als vollwertige Plattform.** CRLF- und LF-Checkouts ergeben denselben Hash; getestet unter Windows und Linux.
+- **Windows als vollwertige Plattform.** CRLF- und LF-Checkouts ergeben denselben Hash; die CI testet unter Windows und Linux.
 - **Klein.** Eine JavaScript-Datei, null Abhängigkeiten, keine Telemetrie.
 
 ## So funktioniert es
@@ -168,7 +168,7 @@ Nur an den Modell-Endpoint, den du konfigurierst, und nur die Abschnitte, die ü
 Er wird aus einer Umgebungsvariable gelesen und nur als Request-Header an diesen Endpoint gesendet. Es gibt kein Kommandozeilen-Flag für Keys, sie landen also nicht in der Shell-History. Die Action maskiert den Key in Logs. Siehe [SECURITY.md](SECURITY.md).
 
 **Kann das Modell meinen Code oder meine Links kaputt machen?**
-Es sieht sie nie als Text. Wenn eine Antwort einen Platzhalter, einen Link, HTML oder Code weglässt, verändert oder hinzufügt, wird sie abgelehnt und erneut angefragt. Ein Abschnitt, der immer wieder scheitert, behält den englischen Text, der Lauf endet mit Code 1, und `check` meldet ihn, bis er behoben ist.
+Es sieht sie nie als Text. Wenn eine Antwort einen Platzhalter, einen Link, HTML oder Code weglässt, verändert oder hinzufügt, wird sie abgelehnt und erneut angefragt. Ein Abschnitt, der immer wieder scheitert, behält den englischen Text, der Lauf endet mit Code 1, und `check` meldet ihn, bis er behoben ist. Er kann einen vorhandenen Link aber an andere Wörter hängen; lies die Formulierungen deshalb vor dem Merge.
 
 **Wie gut sind die Übersetzungen?**
 Das hängt vom gewählten Modell ab. readme-polyglot prüft die Struktur, nicht die Formulierung, und macht keine Aussage zur Übersetzungsqualität. Schau dir den Pull Request an; deine Korrekturen bleiben erhalten.

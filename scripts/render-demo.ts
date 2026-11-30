@@ -24,7 +24,7 @@ fs.writeFileSync(
 
 function run(args: string[]): Promise<{ code: number; out: string }> {
   return new Promise((resolve, reject) => {
-    const env = { ...process.env, NO_COLOR: "1" };
+    const env: Record<string, string | undefined> = { ...process.env, NO_COLOR: "1" };
     for (const k of Object.keys(env)) if (/API_KEY$/.test(k)) delete env[k];
     const child = spawn("node", [cli, ...args], { cwd: work, env, stdio: ["ignore", "pipe", "pipe"] });
     let out = "";

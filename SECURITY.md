@@ -10,7 +10,7 @@
 ## API keys
 
 - Keys are read from environment variables only (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, or the variable named by `--api-key-env`). There is deliberately no flag that takes a key, so keys do not end up in shell history or process lists.
-- Keys are sent only as request headers to the configured endpoint and are never logged or written to disk.
+- Keys are sent only as request headers to the configured endpoint and are never logged or written to disk. The endpoint can come from `.readme-polyglot.json`, so treat changes to `baseUrl` in that file like any change that could redirect a secret.
 - The Action registers the `api-key` input as a secret mask (`::add-mask::`) before doing anything else.
 
 ## Model output is untrusted
@@ -22,7 +22,7 @@ A model can be wrong, and a README can contain text that tries to steer it (prom
 - A section that keeps failing keeps the source text, is marked stale in the lockfile, and the run exits with code 1.
 - The Action opens a pull request for review instead of committing to your branch.
 
-What the checks cannot catch: a translation that is wrong or misleading in its wording. Review translation pull requests like any other change.
+What the checks cannot catch: a translation that is wrong or misleading in its wording, or one that attaches an existing link to different words (the set of links is checked, not which words carry them). Review translation pull requests like any other change.
 
 ## Workflow permissions
 
